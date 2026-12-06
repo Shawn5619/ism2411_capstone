@@ -74,15 +74,28 @@ df = df.drop_duplicates()
 print("Clean shape:", df.shape)
 
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
-df["revenue"] = df["unit_price"] * df["quantity_sold"]
-df["month"] = df["order_date"].dt.month
-df["quarter"] = df["order_date"].dt.quarter
+
+
+# show when loans were submitted
+df["application_month"] = df["application_date"].dt.month
+# easy  to compare loans by year
+df["application_year"] = df["application_date"].dt.year
+# help group loans into parts of the year
+df["application_quarter"] = df["application_date"].dt.quarter
 
 # ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
+# show basic statistics for the cleaned data
 print("\nDescriptive stats (clean):")
 print(df.describe())
-print("\nRevenue by region:")
-print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
+
+#shows how many loans
+#helps identify which region has the most loans
+print("\nLoans by region:")
+print(df.groupby("region")["loan_id"].count().sort_values(ascending=False))
+
+# identify which industries borrow the most money
+print("\nLoan amount by industry:")
+print(df.groupby("industry")["loan_amount"].sum().sort_values(ascending=False))
 
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
 # [State your question in a comment]
@@ -101,3 +114,5 @@ print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
 print("\nCapstone complete. Clean data saved to data/clean_data.csv")
+
+#test git
