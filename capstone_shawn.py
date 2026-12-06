@@ -99,15 +99,29 @@ print(df.groupby("industry")["loan_amount"].sum().sort_values(ascending=False))
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
 #Q: which region uses the most loans
 
-# Count the number of loans in each region
+# count the number of loans in each region
 loans_by_region = df.groupby("region")["loan_id"].count().sort_values(ascending=False)
 
-print("\nBusiness Question 1: Which region has the most loans?")
+print("\nBusiness Question 1: which region has the most loans")
 print(loans_by_region)
 
 # bar chart
+
 import os
 os.makedirs("charts", exist_ok=True)
+
+plt.figure(figsize=(9, 5))
+loans_by_region.plot(kind="bar")
+plt.title("Number of Loans by Region")
+plt.xlabel("Region")
+plt.ylabel("Number of Loans")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("charts/loans_by_region.png")
+plt.show()
+
+# find: tampa bay had the most loans with 1,395 applications
+
 
 
 
