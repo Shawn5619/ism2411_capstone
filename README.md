@@ -1,6 +1,6 @@
 ISM2411 Finance Capstone Project
 
-Video Presentation: [Paste your YouTube video link here]
+Video Presentation: [https://youtu.be/cJHD216n6JQ]
 
 Project Description
 
