@@ -140,6 +140,11 @@ loan_amount_by_industry.plot(kind="bar")
 plt.title("Total Loan Amount by Industry")
 plt.xlabel("Industry")
 plt.ylabel("Total Loan Amount ($)")
+import matplotlib.ticker as ticker
+
+plt.gca().yaxis.set_major_formatter(
+    ticker.FuncFormatter(lambda x, pos: f"${x / 1_000_000:.0f}M")
+)
 plt.xticks(rotation=45)
 plt.tight_layout()
 plt.savefig("charts/loan_amount_by_industry.png")
