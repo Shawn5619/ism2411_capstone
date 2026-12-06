@@ -4,10 +4,10 @@ Author: Shawn Tran
 Date:   12-6-2026
 
 Business Questions:
-  1. [Your question 1]
-  2. [Your question 2]
-  3. [Your question 3]
 
+1. Which region has the most loans
+2. Which industry borrows out most money
+3. Which loan status is the most common
 
 """
 
@@ -16,50 +16,61 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 # ── 1. LOAD ───────────────────────────────────────────────────
-DATA_FILE = "data/capstone_finance.csv"   # ← your dataset's file
+
+DATA_FILE = "data/capstone_finance.csv"
 df = pd.read_csv(DATA_FILE)
-print("Raw shape:", df.shape)
+
+print("Raw data shape:", df.shape)
 print(df.head())
-df.info()
+print(df.info())
+print("\nMissing values:")
 print(df.isnull().sum())
+
 
 # ── 2. CLEAN ──────────────────────────────────────────────────
 # Document every decision with a comment explaining WHY.
 
-# Standardize column names
+# Fix column names so they are easier to work with
 df.columns = df.columns.str.lower().str.replace(" ", "_")
 
-# Drop rows missing essential identifiers
-# Reason: cannot attribute revenue without an order date
-df = df.dropna(subset=["order_date"])
+# Fix the dates and remove rows that have bad or missing dates
+#  dates are needed if we want to look at when loans happened
+df["application_date"] = pd.to_datetime(df["application_date"], errors="coerce")
+df = df.dropna(subset=["application_date"])
 
-# Parse order_date — coerce bad dates to NaT
-df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+# Fix loan amount and profit by removing dollar signs and commas
+#  these need to be numbers so Python can do math with them
+df["loan_amount"] = df["loan_amount"].str.replace("$", "", regex=False)
+df["loan_amount"] = df["loan_amount"].str.replace(",", "", regex=False).astype(float)
 
-# Fix unit_price: strip "$" and ",", convert to float
-df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
-df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
+df["profit"] = df["profit"].str.replace("$", "", regex=False)
+df["profit"] = df["profit"].str.replace(",", "", regex=False)
+df["profit"] = df["profit"].str.replace("-", "-", regex=False).astype(float)
 
-# Exclude returns (negative unit_price)
-# Reason: question focuses on forward sales; returns analyzed separately
-df = df[df["unit_price"] >= 0]
+# Fill in missing regions with Unknown
+# he loan can still be used even if the region is missing
+df["region"] = df["region"].fillna("Unknown")
 
-# Remove impossible values that describe() reveals
-# Reason: a quantity of 9999 is a placeholder someone typed, not a real order
-df = df[df["quantity_sold"] != 9999]
+# Fix industry names by removing spaces and making them consistent
+# the same industry should not show up as different categories
+df["industry"] = df["industry"].str.strip().str.title()
 
-# Fill missing quantity_sold with median (low %, aggregate impact minimal)
-df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
-
-# Fix category typos: case and spaces first, then the misspellings
-# that value_counts() shows
-df["product_category"] = df["product_category"].str.strip().str.title()
-df["product_category"] = df["product_category"].replace(
-    {"Electronix": "Electronics", "Furnitu Re": "Furniture"}
+#  misspelled industry names
+df["industry"] = df["industry"].replace(
+    {"Resturants": "Restaurants", "Constrction": "Construction"}
 )
+# Fill missing credit scores with the median
+# this keeps the loan records instead of deleting them
+df["credit_score"] = df["credit_score"].fillna(df["credit_score"].median())
 
-# Remove duplicates
+# Fix the employee count of 9999 because it is not realistic
+# this looks like a placeholder instead of  real employee count
+employee_median = df.loc[df["employees"] != 9999, "employees"].median()
+df.loc[df["employees"] == 9999, "employees"] = employee_median
+
+# Remove duplicate rows so loans are not counted twice
 df = df.drop_duplicates()
+
 print("Clean shape:", df.shape)
 
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
