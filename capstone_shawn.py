@@ -75,7 +75,6 @@ print("Clean shape:", df.shape)
 
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
 
-
 # show when loans were submitted
 df["application_month"] = df["application_date"].dt.month
 # easy  to compare loans by year
@@ -98,18 +97,63 @@ print("\nLoan amount by industry:")
 print(df.groupby("industry")["loan_amount"].sum().sort_values(ascending=False))
 
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
-# [State your question in a comment]
-# [Your analysis code here]
-# [Your chart code here — with title, axis labels, savefig, show]
-# [Write a one-sentence finding in a comment]
+#Q: which region uses the most loans
+
+# Count the number of loans in each region
+loans_by_region = df.groupby("region")["loan_id"].count().sort_values(ascending=False)
+
+print("\nBusiness Question 1: Which region has the most loans?")
+print(loans_by_region)
+
+# bar chart
+import os
+os.makedirs("charts", exist_ok=True)
+
+
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
+# Q Which industry received the highest total loan amount
+
+# ads up the loan amounts for each industry
+loan_amount_by_industry = df.groupby("industry")["loan_amount"].sum().sort_values(ascending=False)
+
+print("\nBusiness Question 2: Which industry received the highest total loan amount?")
+print(loan_amount_by_industry)
+
+# Create a bar chart
+plt.figure(figsize=(10, 5))
+loan_amount_by_industry.plot(kind="bar")
+plt.title("Total Loan Amount by Industry")
+plt.xlabel("Industry")
+plt.ylabel("Total Loan Amount ($)")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("charts/loan_amount_by_industry.png")
+plt.show()
+
+# find : retail received the highest total loan amount at $80,497,000
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
+# Q: what is the most common loan status
+
+# coumts the number of loans in each status
+loans_by_status = df.groupby("loan_status")["loan_id"].count().sort_values(ascending=False)
+
+print("\nBusiness Question 3: What is the most common loan status?")
+print(loans_by_status)
+
+# a bar chart
+plt.figure(figsize=(8, 5))
+loans_by_status.plot(kind="bar")
+plt.title("Number of Loans by Status")
+plt.xlabel("Loan Status")
+plt.ylabel("Number of Loans")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("charts/loans_by_status.png")
+plt.show()
+ 
+# find: current was the most common loan status, with 3,268 loans
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
